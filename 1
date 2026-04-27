@@ -1,0 +1,99 @@
+return {
+  {
+    "neovim/nvim-lspconfig",
+    config = function()
+      -- Loads NvChad's base LSP defaults
+      require("nvchad.configs.lspconfig").defaults()
+      
+      -- Loads the custom lspconfig.lua file we just edited
+      require "configs.lspconfig"
+    end,
+  },
+  
+  -- Your conform config
+  {
+    "stevearc/conform.nvim",
+    -- event = "BufWritePre", -- format on save
+    config = function()
+      require "conform".setup(require "configs.conform") -- Note: adjust this path if you kept it in lua/configs/conform.lua
+    end,
+  },
+  {
+    "nvim-treesitter/nvim-treesitter",
+    opts = {
+      ensure_installed = {
+        "vim", "lua", "vimdoc", "html", "css",
+        "cpp",                 -- C++
+        "javascript", "tsx",   -- JS and React
+        "typescript",          -- TS
+        "python",              -- Python
+        "php",                 -- PHP
+      },
+    },
+  },
+  {
+    "hiphish/rainbow-delimiters.nvim",
+    event = "BufReadPost",
+    config = function()
+      local rainbow_delimiters = require "rainbow-delimiters"
+
+      vim.g.rainbow_delimiters = {
+        strategy = {
+          [""] = rainbow_delimiters.strategy["global"],
+          vim = rainbow_delimiters.strategy["local"],
+        },
+        query = {
+          [""] = "rainbow-delimiters",
+          lua = "rainbow-blocks",
+        },
+        highlight = {
+          "RainbowDelimiterRed",
+          "RainbowDelimiterYellow",
+          "RainbowDelimiterBlue",
+          "RainbowDelimiterOrange",
+          "RainbowDelimiterGreen",
+          "RainbowDelimiterViolet",
+          "RainbowDelimiterCyan",
+        },
+      }
+    end,
+  },
+ -- 1. Plugin nvim-hlslens
+  {
+    "kevinhwang91/nvim-hlslens",
+    event = { "BufReadPost", "BufNewFile" }, -- Khởi động khi mở file hoặc tạo file mới
+    config = function()
+      require("hlslens").setup()
+    end,
+  },
+
+  -- 2. Plugin nvim-scrollbar
+  {
+    "petertriho/nvim-scrollbar",
+    event = { "BufReadPost", "BufNewFile" }, -- Khởi động khi mở file
+    dependencies = {
+      "kevinhwang91/nvim-hlslens",
+      -- "lewis6991/gitsigns.nvim", -- Đảm bảo gitsigns cũng đã được cài đặt
+    },
+    config = function()
+      local scrollbar = require("scrollbar")
+      scrollbar.setup({
+        show = true,
+        handle = {
+          text = " ",
+          color = "#888888",
+          hide_if_all_visible = true,
+        },
+        marks = {
+          Search = { color = "#ff9e64" },
+          GitAdd = { color = "#a9ff68" },
+          GitChange = { color = "#7aa2f7" },
+          GitDelete = { color = "#f7768e" },
+        },
+        handlers = {
+          search = true,
+          gitsigns = true,
+        },
+      })
+    end,
+  },}
