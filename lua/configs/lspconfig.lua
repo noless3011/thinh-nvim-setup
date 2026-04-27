@@ -62,13 +62,15 @@ vim.lsp.config("basedpyright", {
 vim.lsp.enable "basedpyright"
 
 -- 3. clangd Setup (Modern API)
+local clangd_driver = vim.fn.has("win32") == 1 and "C:\\ProgramData\\mingw64\\mingw64\\bin\\gcc.exe" or "/usr/bin/gcc,/usr/bin/g++"
+
 vim.lsp.config("clangd", {
   on_attach = on_attach,
   on_init = on_init,
   capabilities = capabilities,
   cmd = {
     "clangd",
-    "--query-driver=C:\\ProgramData\\mingw64\\mingw64\\bin\\gcc.exe",
+    "--query-driver=" .. clangd_driver,
     "--background-index",
     "--clang-tidy",
     "--header-insertion=iwyu",
