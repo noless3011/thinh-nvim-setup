@@ -7,7 +7,8 @@ map("n", "<leader>e", "<cmd>NvimTreeToggle<CR>", { desc = "Toggle File Explorer"
 map("n", "<C-n>", "<cmd>NvimTreeToggle<CR>", { desc = "Toggle File Explorer" })
 
 -- Navigation & Selection
-map({ "n", "v" }, "$", "g_l", { desc = "End of line (no trailing space)" })
+map({ "n", "v" }, "$", "^", { desc = "Jump to first non-blank character" })
+map({ "n", "v" }, "^", "g_", { desc = "Jump to end of line (no trailing space)" })
 map("v", ">", ">gv", { desc = "Indent line" })
 map("v", "<", "<gv", { desc = "Unindent line" })
 map({ "n", "v" }, "x", '"_x', { desc = "Delete char without yanking" })
