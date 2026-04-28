@@ -60,6 +60,25 @@ return {
     opts = require("configs.conform"),
   },
 
+  -- File Explorer
+  {
+    "nvim-tree/nvim-tree.lua",
+    cmd = { "NvimTreeToggle", "NvimTreeFocus" },
+    dependencies = { "nvim-tree/nvim-web-devicons" },
+    opts = {
+      view = {
+        width = 30,
+        side = "left",
+      },
+      filters = {
+        dotfiles = false,
+      },
+    },
+  },
+
+  -- Icons (for nvim-tree and others)
+  { "nvim-tree/nvim-web-devicons", lazy = true },
+
   -- Mason for easy management of LSPs, etc.
   {
     "williamboman/mason.nvim",
