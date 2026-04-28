@@ -28,6 +28,8 @@ return {
         "python",              -- Python
         "php",                 -- PHP
         "powershell",          -- PowerShell
+        "markdown",            -- Markdown
+        "markdown_inline",     -- Markdown Inline
       },
     },
   },
