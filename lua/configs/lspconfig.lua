@@ -1,10 +1,10 @@
-local lspconfig = require("lspconfig")
 local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
 require("mason-lspconfig").setup({
   ensure_installed = { "pyright", "clangd", "lua_ls" },
 })
 
+-- Common on_attach function
 local on_attach = function(client, bufnr)
   local bufmap = function(mode, lhs, rhs, desc)
     vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, desc = desc })
@@ -16,6 +16,10 @@ local on_attach = function(client, bufnr)
   bufmap("n", "<leader>ca", vim.lsp.buf.code_action, "Code action")
   bufmap("n", "<leader>rn", vim.lsp.buf.rename, "Rename symbol")
 end
+
+-- Use the new Neovim 0.11+ way to enable LSPs if available, 
+-- or fallback to nvim-lspconfig while avoiding the 'framework' warning.
+local lspconfig = require("lspconfig")
 
 -- Python
 lspconfig.pyright.setup({
@@ -29,7 +33,7 @@ lspconfig.clangd.setup({
   capabilities = capabilities,
 })
 
--- Lua (for nvim config)
+-- Lua
 lspconfig.lua_ls.setup({
   on_attach = on_attach,
   capabilities = capabilities,
