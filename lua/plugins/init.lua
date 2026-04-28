@@ -90,6 +90,13 @@ return {
     opts = {},
   },
 
+  -- Auto pairing brackets, quotes, etc.
+  {
+    "windwp/nvim-autopairs",
+    event = "InsertEnter",
+    config = true,
+  },
+
   -- Mason for easy management of LSPs, etc.
   {
     "williamboman/mason.nvim",
