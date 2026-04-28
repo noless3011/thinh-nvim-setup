@@ -1,80 +1,47 @@
-local nvim_nvchad = require "nvchad.configs.lspconfig"
+local lspconfig = require("lspconfig")
+local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
-local on_attach = nvim_nvchad.on_attach
-local on_init = nvim_nvchad.on_init
-local capabilities = nvim_nvchad.capabilities
+require("mason-lspconfig").setup({
+  ensure_installed = { "pyright", "clangd", "lua_ls" },
+})
 
--- 1. Standard servers
-local servers = {
-  "html",
-  "cssls",
-  "ts_ls",
-  "intelephense",
-  "prismals",
-  "jsonls",
-  "tailwindcss",
-}
+local on_attach = function(client, bufnr)
+  local bufmap = function(mode, lhs, rhs, desc)
+    vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, desc = desc })
+  end
 
-for _, lsp in ipairs(servers) do
-  vim.lsp.config(lsp, {
-    on_attach = on_attach,
-    on_init = on_init,
-    capabilities = capabilities,
-  })
-  vim.lsp.enable(lsp)
+  bufmap("n", "gd", vim.lsp.buf.definition, "Go to definition")
+  bufmap("n", "gr", vim.lsp.buf.references, "Go to references")
+  bufmap("n", "K", vim.lsp.buf.hover, "Hover documentation")
+  bufmap("n", "<leader>ca", vim.lsp.buf.code_action, "Code action")
+  bufmap("n", "<leader>rn", vim.lsp.buf.rename, "Rename symbol")
 end
 
--- 1.1 PowerShell Setup (Needs explicit bundle path on Windows)
-local bundle_path = vim.fn.stdpath "data" .. "/mason/packages/powershell-editor-services"
-
--- Check if the directory exists before enabling
-if vim.fn.isdirectory(bundle_path) == 1 then
-  vim.lsp.config("powershell_es", {
-    on_attach = on_attach,
-    on_init = on_init,
-    capabilities = capabilities,
-    settings = {
-      powershell = {
-        scriptAnalysis = { enable = true },
-      },
-    },
-    bundle_path = bundle_path,
-  })
-  vim.lsp.enable "powershell_es"
-end
-
--- 2. Modern Basedpyright Setup
-vim.lsp.config("basedpyright", {
+-- Python
+lspconfig.pyright.setup({
   on_attach = on_attach,
-  on_init = on_init,
+  capabilities = capabilities,
+})
+
+-- C/C++
+lspconfig.clangd.setup({
+  on_attach = on_attach,
+  capabilities = capabilities,
+})
+
+-- Lua (for nvim config)
+lspconfig.lua_ls.setup({
+  on_attach = on_attach,
   capabilities = capabilities,
   settings = {
-    basedpyright = {
-      analysis = {
-        typeCheckingMode = "basic",
-        autoSearchPaths = true,
-        useLibraryCodeForTypes = true,
-        diagnosticMode = "openFilesOnly",
+    Lua = {
+      diagnostics = {
+        globals = { "vim" },
+      },
+      workspace = {
+        library = vim.api.nvim_get_runtime_file("", true),
+        checkThirdParty = false,
       },
     },
   },
 })
-vim.lsp.enable "basedpyright"
-
--- 3. clangd Setup (Modern API)
-vim.lsp.config("clangd", {
-  on_attach = on_attach,
-  on_init = on_init,
-  capabilities = capabilities,
-  cmd = {
-    "clangd",
-    "--query-driver=C:\\ProgramData\\mingw64\\mingw64\\bin\\gcc.exe",
-    "--background-index",
-    "--clang-tidy",
-    "--header-insertion=iwyu",
-    "--completion-style=detailed",
-    "--function-arg-placeholders",
-    "--fallback-style={BasedOnStyle: LLVM, IndentWidth: 4}",
-  },
-})
-vim.lsp.enable "clangd"

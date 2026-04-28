@@ -1,48 +1,43 @@
-local cmp = require "cmp"
-local types = require "cmp.types"
+local cmp = require("cmp")
+local luasnip = require("luasnip")
 
-local options = require("nvchad.configs.cmp")
-
--- Mapping for internal Kind IDs
-local kind_map = {
-  class = types.lsp.CompletionItemKind.Class,
-  ["function"] = types.lsp.CompletionItemKind.Function,
-  variable = types.lsp.CompletionItemKind.Variable,
-  text = types.lsp.CompletionItemKind.Text,
-}
-
--- Re-define sources with global filtering and priority
-options.sources = cmp.config.sources({
-  { 
-    name = "nvim_lsp", 
-    priority = 1000,
-    entry_filter = function(entry)
-      if not _G.cmp_filter_kind then return true end
-      local kind = entry:get_kind()
-      local target = kind_map[_G.cmp_filter_kind]
-      
-      if _G.cmp_filter_kind == "function" then
-        return kind == types.lsp.CompletionItemKind.Function or kind == types.lsp.CompletionItemKind.Method
+cmp.setup({
+  snippet = {
+    expand = function(args)
+      luasnip.lsp_expand(args.body)
+    end,
+  },
+  mapping = cmp.mapping.preset.insert({
+    ["<C-d>"] = cmp.mapping.scroll_docs(-4),
+    ["<C-f>"] = cmp.mapping.scroll_docs(4),
+    ["<C-Space>"] = cmp.mapping.complete(),
+    ["<CR>"] = cmp.mapping.confirm({
+      behavior = cmp.ConfirmBehavior.Replace,
+      select = true,
+    }),
+    ["<Tab>"] = cmp.mapping(function(fallback)
+      if cmp.visible() then
+        cmp.select_next_item()
+      elseif luasnip.expand_or_jumpable() then
+        luasnip.expand_or_jump()
+      else
+        fallback()
       end
-      return kind == target
-    end
-  },
-  { 
-    name = "luasnip", 
-    priority = 750,
-    -- Hide snippets if we are specifically filtering for Class/Func
-    entry_filter = function()
-      return not _G.cmp_filter_kind
-    end
-  },
-  { 
-    name = "buffer", 
-    priority = 500,
-    -- Hide buffer text if a specific filter is active
-    entry_filter = function()
-      return not _G.cmp_filter_kind
-    end
+    end, { "i", "s" }),
+    ["<S-Tab>"] = cmp.mapping(function(fallback)
+      if cmp.visible() then
+        cmp.select_prev_item()
+      elseif luasnip.jumpable(-1) then
+        luasnip.jump(-1)
+      else
+        fallback()
+      end
+    end, { "i", "s" }),
+  }),
+  sources = {
+    { name = "nvim_lsp" },
+    { name = "luasnip" },
+    { name = "buffer" },
+    { name = "path" },
   },
 })
-
-return options

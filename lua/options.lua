@@ -1,14 +1,20 @@
-require "nvchad.options"
+local opt = vim.opt
 
-local o = vim.o
-o.cursorlineopt ='both' -- to enable cursorline!
-
-o.updatetime = 1000
-o.smartindent = true
-o.autoindent = true
-o.expandtab = true
-o.shiftwidth = 4
-o.tabstop = 4
-o.number = true
-o.relativenumber = true
-o.virtualedit = "onemore"
+opt.number = true
+opt.relativenumber = true
+opt.shiftwidth = 4
+opt.tabstop = 4
+opt.expandtab = true
+opt.smartindent = true
+opt.cursorline = true
+opt.termguicolors = true
+opt.ignorecase = true
+opt.smartcase = true
+opt.scrolloff = 8
+opt.completeopt = "menuone,noselect"
+opt.clipboard = "unnamedplus"
+opt.mouse = "a"
+opt.updatetime = 250
+opt.timeoutlen = 300
+opt.splitright = true
+opt.splitbelow = true
