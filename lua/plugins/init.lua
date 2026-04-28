@@ -125,7 +125,13 @@ return {
     "max397574/better-escape.nvim",
     event = "InsertEnter",
     opts = {
-      mappings = { i = { j = { k = false, j = "<Esc>" } } },
+      mappings = {
+        i = {
+          i = {
+            j = "<Esc>",
+          },
+        },
+      },
     },
   },
 
