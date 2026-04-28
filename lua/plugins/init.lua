@@ -79,6 +79,13 @@ return {
   -- Icons (for nvim-tree and others)
   { "nvim-tree/nvim-web-devicons", lazy = true },
 
+  -- Keybinding helper
+  {
+    "folke/which-key.nvim",
+    event = "VeryLazy",
+    opts = {},
+  },
+
   -- Mason for easy management of LSPs, etc.
   {
     "williamboman/mason.nvim",
