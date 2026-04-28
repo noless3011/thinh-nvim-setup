@@ -4,39 +4,29 @@ require("mason-lspconfig").setup({
   ensure_installed = { "pyright", "clangd", "lua_ls" },
 })
 
--- Common on_attach function
-local on_attach = function(client, bufnr)
-  local bufmap = function(mode, lhs, rhs, desc)
-    vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, desc = desc })
-  end
-
-  bufmap("n", "gd", vim.lsp.buf.definition, "Go to definition")
-  bufmap("n", "gr", vim.lsp.buf.references, "Go to references")
-  bufmap("n", "K", vim.lsp.buf.hover, "Hover documentation")
-  bufmap("n", "<leader>ca", vim.lsp.buf.code_action, "Code action")
-  bufmap("n", "<leader>rn", vim.lsp.buf.rename, "Rename symbol")
-end
-
--- Use the new Neovim 0.11+ way to enable LSPs if available, 
--- or fallback to nvim-lspconfig while avoiding the 'framework' warning.
-local lspconfig = require("lspconfig")
-
--- Python
-lspconfig.pyright.setup({
-  on_attach = on_attach,
+-- Shared configuration for all servers
+vim.lsp.config("*", {
   capabilities = capabilities,
 })
 
--- C/C++
-lspconfig.clangd.setup({
-  on_attach = on_attach,
-  capabilities = capabilities,
+-- Common on_attach logic via LspAttach autocommand (Modern way)
+vim.api.nvim_create_autocmd("LspAttach", {
+  callback = function(args)
+    local bufnr = args.buf
+    local bufmap = function(mode, lhs, rhs, desc)
+      vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, desc = desc })
+    end
+
+    bufmap("n", "gd", vim.lsp.buf.definition, "Go to definition")
+    bufmap("n", "gr", vim.lsp.buf.references, "Go to references")
+    bufmap("n", "K", vim.lsp.buf.hover, "Hover documentation")
+    bufmap("n", "<leader>ca", vim.lsp.buf.code_action, "Code action")
+    bufmap("n", "<leader>rn", vim.lsp.buf.rename, "Rename symbol")
+  end,
 })
 
--- Lua
-lspconfig.lua_ls.setup({
-  on_attach = on_attach,
-  capabilities = capabilities,
+-- Custom configuration for specific servers using the new API
+vim.lsp.config("lua_ls", {
   settings = {
     Lua = {
       diagnostics = {
@@ -49,3 +39,8 @@ lspconfig.lua_ls.setup({
     },
   },
 })
+
+-- Enable the servers
+vim.lsp.enable("pyright")
+vim.lsp.enable("clangd")
+vim.lsp.enable("lua_ls")
