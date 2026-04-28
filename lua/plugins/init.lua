@@ -45,11 +45,15 @@ return {
     event = { "BufReadPost", "BufNewFile" },
     build = ":TSUpdate",
     config = function()
-      require("nvim-treesitter.configs").setup({
-        ensure_installed = { "python", "c", "cpp", "lua", "vim", "vimdoc" },
+      require("nvim-treesitter").setup({
         highlight = { enable = true },
         indent = { enable = true },
       })
+      
+      -- For older setup styles or specific parser management
+      vim.defer_fn(function()
+        vim.cmd("TSUpdate")
+      end, 0)
     end,
   },
 
